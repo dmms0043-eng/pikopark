@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: yeongcha-coop
+    runtime: node
+    plan: free
+    region: singapore # 한국에서 가장 가까운 Render 리전
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MAX_PLAYERS # 방 최대 인원 (2~8)
+        value: "4"

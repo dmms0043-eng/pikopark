@@ -1,0 +1,15 @@
+{
+  "name": "yeongcha-coop",
+  "version": "1.0.0",
+  "description": "영차영차 - 2~4인 온라인 협동 물리 플랫포머",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/sim.test.js && node test/net.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {}
+}
