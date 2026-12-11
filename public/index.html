@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#14122b">
-<title>영차영차</title>
+<title>위키백과</title>
 <style>
   :root{
     --bg:#14122b; --panel:#1f1b3d; --panel2:#2a2552; --line:#3b3570;
@@ -73,6 +73,51 @@
   #touch button{position:absolute;pointer-events:auto;width:76px;height:76px;border-radius:50%;font-size:30px;padding:0;
     background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.25);touch-action:none}
   #touch button.dn{background:rgba(255,209,102,.45)}
+  /* ---- 위키백과 위장 화면 ---- */
+  #wiki{position:fixed;inset:0;z-index:1000;background:#fff;color:#202122;overflow:auto;
+    -webkit-user-select:text;user-select:text;touch-action:pan-y;
+    font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+  #wiki .wh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:16px;padding:10px 20px;
+    background:#f8f9fa;border-bottom:1px solid #a2a9b1}
+  #wiki .wlogo{font-family:Georgia,"Noto Serif KR","Batang",serif;font-size:22px;color:#202122;white-space:nowrap;cursor:default}
+  #wiki .wlogo small{display:block;font-family:inherit;font-size:11px;color:#54595d;font-style:italic}
+  #wiki .wsp{flex:1}
+  #wiki #wikiSearch{width:min(280px,45vw);padding:6px 10px;border:1px solid #a2a9b1;border-radius:2px;background:#fff;
+    color:#202122;font-size:14px;box-shadow:none}
+  #wiki #wikiSearch:focus{border-color:#36c;box-shadow:inset 0 0 0 1px #36c}
+  #wiki .wmain{max-width:960px;margin:0 auto;padding:16px 20px 40px}
+  #wiki h1#wikiTitle{font-family:Georgia,"Noto Serif KR",serif;font-weight:400;font-size:28px;margin:6px 0 4px;text-align:left;letter-spacing:0;
+    padding-bottom:4px;border-bottom:1px solid #a2a9b1}
+  #wiki .wsub{font-size:12px;color:#54595d;margin:0 0 14px}
+  #wikiBody{font-size:14px;line-height:1.7}
+  #wikiBody a{color:#0645ad;text-decoration:none;cursor:pointer}
+  #wikiBody a:hover{text-decoration:underline}
+  #wikiBody a.new{color:#ba0000}
+  #wikiBody h2,#wikiBody h3,#wikiBody h4{font-family:Georgia,"Noto Serif KR",serif;font-weight:400;margin:22px 0 8px}
+  #wikiBody h2{font-size:21px;border-bottom:1px solid #a2a9b1;padding-bottom:3px}
+  #wikiBody h3{font-size:17px;font-weight:700;font-family:inherit}
+  #wikiBody p{margin:8px 0}
+  #wikiBody img{max-width:100%;height:auto;vertical-align:middle}
+  #wikiBody table{border-collapse:collapse;max-width:100%}
+  #wikiBody .infobox,#wikiBody .sidebar{float:right;clear:right;margin:4px 0 12px 18px;width:280px;max-width:45%;
+    background:#f8f9fa;border:1px solid #a2a9b1;font-size:13px;line-height:1.5}
+  #wikiBody .infobox th,#wikiBody .infobox td{padding:3px 6px;vertical-align:top}
+  #wikiBody .wikitable{border:1px solid #a2a9b1;background:#f8f9fa;margin:10px 0}
+  #wikiBody .wikitable th,#wikiBody .wikitable td{border:1px solid #a2a9b1;padding:4px 8px}
+  #wikiBody .wikitable th{background:#eaecf0;text-align:center}
+  #wikiBody .thumb,#wikiBody .tright,#wikiBody .floatright{float:right;clear:right;margin:4px 0 10px 16px}
+  #wikiBody .tleft,#wikiBody .floatleft{float:left;clear:left;margin:4px 16px 10px 0}
+  #wikiBody .thumbinner{border:1px solid #c8ccd1;background:#f8f9fa;padding:3px;font-size:12px;max-width:260px}
+  #wikiBody .thumbcaption{padding:3px;color:#202122}
+  #wikiBody .mw-heading{clear:both}
+  #wikiBody .reflist,#wikiBody .references{font-size:12px}
+  #wikiBody sup.reference{font-size:11px}
+  #wikiBody ul,#wikiBody ol{margin:6px 0 6px 22px;padding:0}
+  #wikiBody .mw-empty-elt{display:none}
+  #wiki .wfoot{max-width:960px;margin:0 auto;padding:14px 20px 40px;border-top:1px solid #c8ccd1;font-size:12px;color:#54595d}
+  #wiki .werr{padding:30px 0;color:#54595d}
+  #wiki .werr a{color:#0645ad;cursor:pointer}
+  @media (max-width:640px){#wikiBody .infobox,#wikiBody .sidebar{float:none;width:100%;max-width:100%;margin:8px 0}}
 </style>
 </head>
 <body>
@@ -83,7 +128,7 @@
   <div class="c"><b id="hName"></b><span id="hHint"></span></div>
   <div class="r"><span class="pill" id="hDoor"></span><span class="pill" id="hVote"></span></div>
 </div>
-<div id="foot" hidden>← → / A D 이동 · Space / ↑ 점프 · S / ↓ 열쇠 던지기 · R 다시하기 투표 · L 로비(방장) · M 소리</div>
+<div id="foot" hidden>← → / A D 이동 · Space / ↑ 점프 · S / ↓ 열쇠 던지기 · R 다시하기 투표 · L 로비(방장) · M 소리 · Esc 화면 숨기기</div>
 <div id="banner" hidden></div>
 <div id="toast"></div>
 
@@ -129,6 +174,20 @@
   <button id="tJ" style="right:14px;bottom:36px">⤒</button>
 </div>
 
+<div id="wiki">
+  <div class="wh">
+    <div class="wlogo" id="wikiLogo">위키백과<small>우리 모두의 백과사전</small></div>
+    <div class="wsp"></div>
+    <input id="wikiSearch" type="search" placeholder="위키백과 검색" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="wmain">
+    <h1 id="wikiTitle">&nbsp;</h1>
+    <div class="wsub">위키백과, 우리 모두의 백과사전.</div>
+    <div id="wikiBody">불러오는 중…</div>
+  </div>
+  <div class="wfoot">이 문서의 내용은 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener noreferrer" style="color:#0645ad">크리에이티브 커먼즈 저작자표시-동일조건변경허락 4.0</a> 라이선스에 따라 이용할 수 있으며, 출처는 <a href="https://ko.wikipedia.org" target="_blank" rel="noopener noreferrer" style="color:#0645ad">ko.wikipedia.org</a>입니다.</div>
+</div>
+
 <script>
 'use strict';
 (() => {
@@ -139,6 +198,7 @@ const CH_COLORS = ['#f368e0', '#00cec9', '#fab1a0', '#74b9ff']; // 상자(갈색
 const DELAY = 90; // 보간 지연(ms)
 
 const S = {
+  disguised: true,
   ws: null, me: 0, code: '', host: 0, phase: 'menu',
   room: null, level: null, snaps: [], off: null, latest: null,
   keys: { l: 0, r: 0, j: 0, d: 0 }, sent: '', ping: 0, muted: false,
@@ -169,7 +229,7 @@ function show(screen) {
 /* ------------------------------------------------------------ 소리 */
 let actx = null;
 function beep(f, d, type = 'square', vol = 0.05, slide = 0) {
-  if (S.muted) return;
+  if (S.muted || S.disguised) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
@@ -571,6 +631,7 @@ function pushInput(force) {
   send({ t: 'input', l: k.l, r: k.r, j: k.j, d: k.d });
 }
 window.addEventListener('keydown', (e) => {
+  if (S.disguised) return;
   if (e.target && e.target.tagName === 'INPUT') return;
   if (S.phase !== 'play') return;
   const k = KEYMAP[e.code];
@@ -624,6 +685,130 @@ $('btnCopy').onclick = async () => {
   try { await navigator.clipboard.writeText(url); toast('초대 링크를 복사했어요'); }
   catch { prompt('이 링크를 친구에게 보내세요', url); }
 };
+
+/* ------------------------------------------------------------ 위키백과 위장 화면 + 비밀 커맨드 */
+const SECRET = 'wwaassdde';
+const WIKI = 'https://ko.wikipedia.org';
+const WIKI_TITLES = ['대한민국', '서울특별시', '고양이', '태양계', '피타고라스 정리', '한글', '지구', '컴퓨터', '인터넷',
+  '커피', '축구', '나무', '우주', '바다', '산', '달', '철도', '수학', '음악', '도서관'];
+const wikiEl = $('wiki'), wikiBody = $('wikiBody'), wikiTitle = $('wikiTitle'), wikiSearch = $('wikiSearch');
+let wikiName = '', wikiSeq = 0, wikiLast = '';
+
+function setDocTitle() { document.title = S.disguised ? `${wikiName ? wikiName + ' - ' : ''}위키백과` : '영차영차'; }
+
+// 외부(위키백과)에서 받은 HTML은 그대로 넣지 않고 정화한다: 스크립트/폼/이벤트 속성/위험한 URL 제거.
+function sanitizeWiki(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script,style,link,meta,iframe,frame,object,embed,form,input,button,select,textarea,base,noscript,audio,video,svg,math,.mw-editsection,.navbox,.vertical-navbox,.ambox,.sistersitebox,.noprint').forEach((n) => n.remove());
+  for (const n of doc.body.querySelectorAll('*')) {
+    for (const a of [...n.attributes]) {
+      const k = a.name.toLowerCase(), v = a.value;
+      if (k.startsWith('on') || k === 'srcdoc' || k === 'formaction') { n.removeAttribute(a.name); continue; }
+      if (k === 'style' && /url\s*\(|expression|position\s*:|@import|behavior/i.test(v)) { n.removeAttribute(a.name); continue; }
+      if (k === 'href') {
+        if (!/^(\/wiki\/|#|https?:\/\/|\/\/)/i.test(v.trim())) n.removeAttribute(a.name);
+      } else if (k === 'src') {
+        const t = v.trim();
+        if (/^\/\//.test(t)) n.setAttribute('src', 'https:' + t);
+        else if (!/^https:\/\//i.test(t)) n.removeAttribute('src');
+      } else if (k === 'srcset') {
+        n.setAttribute('srcset', v.replace(/(^|,\s*)\/\//g, '$1https://'));
+      }
+    }
+    if (n.tagName === 'A') { n.setAttribute('rel', 'noopener noreferrer'); n.removeAttribute('target'); }
+  }
+  return doc.body;
+}
+
+function wikiError(title) {
+  wikiBody.textContent = '';
+  const d = document.createElement('div'); d.className = 'werr';
+  d.appendChild(document.createTextNode('문서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요. '));
+  const a = document.createElement('a'); a.textContent = '[다시 시도]';
+  a.onclick = () => loadArticle(title || wikiLast || WIKI_TITLES[0]);
+  d.appendChild(a); wikiBody.appendChild(d);
+}
+
+async function loadArticle(title) {
+  const my = ++wikiSeq;
+  wikiLast = title;
+  wikiTitle.textContent = title;
+  wikiBody.textContent = '불러오는 중…';
+  try {
+    const url = `${WIKI}/w/api.php?action=parse&format=json&formatversion=2&origin=*&redirects=1` +
+      `&prop=text%7Cdisplaytitle&disableeditsection=1&disabletoc=1&page=${encodeURIComponent(title)}`;
+    const r = await fetch(url);
+    const j = await r.json();
+    if (my !== wikiSeq) return;
+    if (!j.parse || typeof j.parse.text !== 'string') throw new Error('missing');
+    const body = sanitizeWiki(j.parse.text);
+    wikiName = String(j.parse.title || title);
+    wikiTitle.textContent = wikiName;
+    wikiBody.replaceChildren(...body.childNodes);
+    wikiEl.scrollTop = 0;
+    setDocTitle();
+  } catch {
+    if (my !== wikiSeq) return;
+    wikiName = title; wikiTitle.textContent = title; setDocTitle();
+    wikiError(title);
+  }
+}
+
+wikiBody.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a');
+  if (!a) return;
+  e.preventDefault();
+  const href = a.getAttribute('href') || '';
+  const m = href.match(/^\/wiki\/([^#?:]+)/);
+  if (m) { try { loadArticle(decodeURIComponent(m[1]).replace(/_/g, ' ')); } catch {} }
+  else if (href.charAt(0) === '#' && href.length > 1) {
+    const t = wikiBody.querySelector('[id="' + href.slice(1).replace(/["\\]/g, '') + '"]');
+    if (t) t.scrollIntoView();
+  }
+});
+wikiSearch.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && wikiSearch.value.trim() && !e.isComposing) { loadArticle(wikiSearch.value.trim()); wikiSearch.blur(); }
+});
+
+function revealGame() {
+  if (!S.disguised) return;
+  S.disguised = false;
+  wikiEl.hidden = true;
+  wikiSearch.value = '';
+  setDocTitle();
+}
+function hideGame() {
+  if (S.disguised) return;
+  S.disguised = true;
+  S.keys = { l: 0, r: 0, j: 0, d: 0 }; pushInput();
+  wikiEl.hidden = false;
+  setDocTitle();
+}
+
+// 비밀 커맨드: 한글 IME가 켜져 있어도 동작하도록 물리 키 코드(KeyW 등)로 판정한다.
+let typed = '';
+window.addEventListener('keydown', (e) => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!S.disguised) {
+    if (e.code === 'Escape') { e.preventDefault(); hideGame(); }
+    return;
+  }
+  const m = /^Key([A-Z])$/.exec(e.code || '');
+  if (!m) return; // Shift 등은 무시(입력 흐름을 끊지 않음)
+  typed = (typed + m[1].toLowerCase()).slice(-SECRET.length);
+  if (typed === SECRET) { typed = ''; revealGame(); }
+}, true);
+
+// 모바일(키보드 없음) 대비: 로고를 4초 안에 7번 탭해도 열린다.
+let taps = [];
+$('wikiLogo').addEventListener('click', () => {
+  const now = performance.now();
+  taps = taps.filter((t) => now - t < 4000); taps.push(now);
+  if (taps.length >= 7) { taps = []; revealGame(); }
+});
+
+wikiBody.textContent = '불러오는 중…';
+loadArticle(WIKI_TITLES[(Math.random() * WIKI_TITLES.length) | 0]);
 
 setBusy(true);
 connect();
